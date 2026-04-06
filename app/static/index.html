@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow | Premium Wealth Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Auth View -->
+        <div id="auth-view" class="view hidden">
+            <div class="auth-card glass scale-in">
+                <div class="auth-header">
+                    <div class="icon-circle glass">
+                        <i data-lucide="shield-check" class="primary-icon"></i>
+                    </div>
+                    <h1 class="logo">Finance<span>Flow</span></h1>
+                </div>
+                
+                <div class="tabs">
+                    <button id="login-tab" class="active">Login</button>
+                    <button id="register-tab">Register</button>
+                </div>
+
+                <form id="auth-form">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="username" required placeholder="johndoe">
+                        </div>
+                    </div>
+                    <div id="email-group" class="input-group hidden">
+                        <label for="email">Email</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="email" placeholder="john@example.com">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="pw-wrap">
+                            <div class="input-with-icon">
+                                <i data-lucide="lock"></i>
+                                <input type="password" id="password" required placeholder="••••••••">
+                            </div>
+                            <button type="button" class="toggle-pw" title="Toggle Visibility">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="role-group" class="input-group hidden">
+                        <label for="role">Role</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="briefcase"></i>
+                            <select id="role">
+                                <option value="user">User</option>
+                                <option value="analyst">Analyst</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="auth-submit">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+                <p id="auth-error" class="error-msg"></p>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view hidden">
+            <nav class="glass">
+                <div class="nav-content">
+                    <h2 class="logo">Finance<span>Flow</span></h2>
+                    <div id="nav-tabs" class="nav-tabs hidden">
+                        <button id="tab-dashboard" class="active"><i data-lucide="layout-dashboard"></i> My Finance</button>
+                        <button id="tab-admin"><i data-lucide="users"></i> Admin Console</button>
+                    </div>
+                    <div class="user-profile">
+                        <span id="user-role-badge" class="badge"></span>
+                        <div class="nav-actions">
+                            <div class="popover-wrapper">
+                                <button id="show-settings" class="btn-icon" title="Settings">
+                                    <i data-lucide="settings"></i>
+                                </button>
+                                <div id="settings-popover" class="popover glass hidden">
+                                    <div class="popover-header">
+                                        <h4>Settings</h4>
+                                    </div>
+                                    <ul class="popover-list">
+                                        <li id="opt-change-pw">
+                                            <i data-lucide="key-round"></i>
+                                            <span>Change Password</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <button id="logout-btn" class="btn-icon" title="Logout">
+                                <i data-lucide="log-out"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main id="personal-dashboard">
+                <section class="summary-grid">
+                    <div class="stat-card glass animate-in">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Total Balance</h3>
+                                <p id="total-balance" class="amount">₹0.00</p>
+                            </div>
+                            <div class="icon-box bg-primary"><i data-lucide="wallet"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass animate-in" style="animation-delay: 0.1s">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Monthly Income</h3>
+                                <p id="total-income" class="amount income">+₹0.00</p>
+                            </div>
+                            <div class="icon-box bg-income"><i data-lucide="arrow-up-right"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass animate-in" style="animation-delay: 0.2s">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Monthly Expenses</h3>
+                                <p id="total-expense" class="amount expense">-₹0.00</p>
+                            </div>
+                            <div class="icon-box bg-expense"><i data-lucide="arrow-down-right"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass animate-in" style="animation-delay: 0.3s">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Debt & Investment</h3>
+                                <p id="debt-investment" class="amount secondary">₹0.00 / ₹0.00</p>
+                            </div>
+                            <div class="icon-box bg-secondary"><i data-lucide="activity"></i></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dashboard-content">
+                    <section class="visuals glass animate-in" style="animation-delay: 0.4s">
+                        <div class="section-header">
+                            <h3>Financial Insights</h3>
+                            <div class="badge-row">
+                                <span class="badge">Real-time Data</span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </section>
+
+                    <aside class="actions glass animate-in" style="animation-delay: 0.5s">
+                        <div class="section-header">
+                            <h3>Quick Transaction</h3>
+                            <i data-lucide="plus-circle"></i>
+                        </div>
+                        <form id="transaction-form" class="stagger">
+                            <div class="input-group">
+                                <label>Amount (INR)</label>
+                                <input type="number" id="t-amount" step="0.01" required placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>Transaction Type</label>
+                                <select id="t-type">
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                    <option value="debt">Debt</option>
+                                    <option value="investment">Investment</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Category</label>
+                                <input type="text" id="t-category" required placeholder="e.g. Salary, Rent">
+                            </div>
+                            <div class="input-group">
+                                <label>Description (Optional)</label>
+                                <textarea id="t-desc" placeholder="Add more context..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <span>Record Entry</span>
+                                <i data-lucide="save"></i>
+                            </button>
+                        </form>
+                    </aside>
+
+                    <section class="history glass animate-in" style="animation-delay: 0.6s">
+                        <div class="history-header">
+                            <div class="title-group">
+                                <h3>Recent Activity</h3>
+                            </div>
+                            <div class="filters">
+                                <div class="select-wrapper">
+                                    <i data-lucide="arrow-up-down"></i>
+                                    <select id="sort-options">
+                                        <option value="date:desc">Date (Newest)</option>
+                                        <option value="date:asc">Date (Oldest)</option>
+                                        <option value="amount:desc">Amount (High to Low)</option>
+                                        <option value="amount:asc">Amount (Low to High)</option>
+                                        <option value="category:asc">Category (A-Z)</option>
+                                    </select>
+                                </div>
+                                <div class="select-wrapper hidden" id="user-filter-group">
+                                    <i data-lucide="users"></i>
+                                    <select id="filter-user">
+                                        <option value="">All Users</option>
+                                    </select>
+                                </div>
+                                <div class="select-wrapper">
+                                    <i data-lucide="filter"></i>
+                                    <select id="filter-type">
+                                        <option value="">All Transactions</option>
+                                        <option value="income">Income Only</option>
+                                        <option value="expense">Expenses Only</option>
+                                        <option value="debt">Debt Tracker</option>
+                                        <option value="investment">Investments</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table id="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>User</th>
+                                        <th>Category</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <main id="admin-dashboard" class="hidden">
+                 <section class="summary-grid">
+                    <div class="stat-card glass animate-in">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Total Community Users</h3>
+                                <p id="admin-total-users" class="amount">0</p>
+                            </div>
+                            <div class="icon-box bg-secondary"><i data-lucide="users"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass animate-in" style="animation-delay: 0.1s">
+                        <div class="stat-header">
+                            <div>
+                                <h3>Global Transactions</h3>
+                                <p id="admin-total-tx" class="amount">0</p>
+                            </div>
+                            <div class="icon-box bg-primary"><i data-lucide="activity"></i></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="history glass animate-in" style="animation-delay: 0.2s">
+                    <div class="history-header">
+                         <div class="title-group">
+                            <h3>User Management</h3>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="admin-user-table">
+                            <thead>
+                                <tr>
+                                    <th>Identified User</th>
+                                    <th>System Role</th>
+                                    <th>Total Entries</th>
+                                    <th>Financial Volume</th>
+                                    <th>Quick Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="change-pw-modal" class="modal hidden">
+            <div class="modal-content glass animate-pop">
+                <div class="modal-header">
+                    <h3>Account Security</h3>
+                    <button id="close-modal" class="btn-close">&times;</button>
+                </div>
+                <p class="modal-desc">Securely update your access credentials.</p>
+                <form id="change-pw-form">
+                    <div class="input-group">
+                        <label>Current Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="cur-pw" required>
+                            <button type="button" class="toggle-pw" title="Show"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>New Secure Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="new-pw" required>
+                            <button type="button" class="toggle-pw" title="Show"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Verify & Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
